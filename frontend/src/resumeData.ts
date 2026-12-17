@@ -160,6 +160,12 @@ export const projects: { name: string; description: string; href?: string }[] = 
       "Real-time dashboard that tracks industrial barcode scanners and alerts a manager when any are missing, with email and SMS through SendGrid and Twilio (AngularJS, MongoDB, Node.js, Express). Started after winning the McMillon Design Hackathon.",
   },
   {
+    name: "Photo gallery",
+    description:
+      "Gallery for my own photographs with owner-only uploads straight to S3 through presigned URLs, and an endless scroll that loads progressively (React, TypeScript, Lambda, DynamoDB, S3, CloudFront, Terraform).",
+    href: "/projects/flickr/",
+  },
+  {
     name: "This website",
     description:
       "React and TypeScript frontend, Express API on Lambda, Cognito sign-in, and DynamoDB, deployed with Terraform.",

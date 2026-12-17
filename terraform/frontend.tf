@@ -31,6 +31,18 @@ data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
   name = "Managed-AllViewerExceptHostHeader"
 }
 
+# Each mounted project is another CloudFront distribution. Requests under its path are
+# forwarded there untouched (that distribution understands the prefix itself), uncached here
+# so a deleted photo or a redeploy is never held on to by this distribution.
+locals {
+  mounted_behaviors = flatten([
+    for name, p in var.mounted_projects : [
+      { name = name, pattern = p.path },
+      { name = name, pattern = "${p.path}/*" },
+    ]
+  ])
+}
+
 # One HTTPS address serves both the site (S3) and the API (/api/* -> API Gateway),
 # so the browser never makes cross-origin calls and no CORS setup is needed.
 resource "aws_cloudfront_distribution" "site" {
@@ -56,6 +68,22 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  dynamic "origin" {
+    for_each = var.mounted_projects
+
+    content {
+      origin_id   = "project-${origin.key}"
+      domain_name = origin.value.origin_domain
+
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
+    }
+  }
+
   default_cache_behavior {
     target_origin_id       = "site"
     viewer_protocol_policy = "redirect-to-https"
@@ -73,6 +101,21 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods           = ["GET", "HEAD"]
     cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = local.mounted_behaviors
+
+    content {
+      path_pattern             = ordered_cache_behavior.value.pattern
+      target_origin_id         = "project-${ordered_cache_behavior.value.name}"
+      viewer_protocol_policy   = "redirect-to-https"
+      allowed_methods          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+      cached_methods           = ["GET", "HEAD"]
+      compress                 = true
+      cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
+      origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+    }
   }
 
   restrictions {

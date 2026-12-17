@@ -51,3 +51,22 @@ variable "contact_global_limit_per_day" {
   type        = number
   default     = 50
 }
+
+variable "mounted_projects" {
+  description = "Other sites served under a path of this one. Each entry forwards <path> and <path>/* to another CloudFront distribution, for example { flickr = { path = \"/projects/flickr\", origin_domain = \"d1234abcd.cloudfront.net\" } }."
+  type = map(object({
+    path          = string
+    origin_domain = string
+  }))
+  default = {}
+
+  validation {
+    condition     = alltrue([for p in values(var.mounted_projects) : can(regex("^/projects/[a-z0-9-]+$", p.path))])
+    error_message = "Each path must look like /projects/name (lowercase, no trailing slash)."
+  }
+
+  validation {
+    condition     = alltrue([for p in values(var.mounted_projects) : can(regex("^[a-z0-9.-]+\\.cloudfront\\.net$", p.origin_domain))])
+    error_message = "origin_domain must be a CloudFront hostname such as d1234abcd.cloudfront.net (no https://)."
+  }
+}

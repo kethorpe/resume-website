@@ -66,6 +66,18 @@ Messages are in the DynamoDB console: table `<project_name>-messages` → Explor
 
 Limits to know about: counters use fixed windows, so a determined sender could get up to double the limit across a window boundary. Anyone who finds the raw API Gateway URL can bypass CloudFront and spoof their IP, though the route limit and daily cap still apply. For stronger protection, add a CAPTCHA (for example Cloudflare Turnstile) or AWS WAF rate rules.
 
+## Mounting other projects under /projects
+
+Other projects are deployed from their own repos and appear here at `/projects/<name>`. After deploying one, add its CloudFront domain to `terraform/terraform.tfvars` and re-run `./scripts/deploy.sh`:
+
+```hcl
+mounted_projects = {
+  flickr = { path = "/projects/flickr", origin_domain = "d1234abcd.cloudfront.net" }
+}
+```
+
+Requests to `/projects/flickr` and `/projects/flickr/*` are forwarded to that distribution unchanged and are not cached here. Remove the entry to unmount it.
+
 ## Local development
 
 ```bash
