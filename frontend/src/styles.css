@@ -97,6 +97,27 @@ nav { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 2rem; bor
 nav a { color: var(--muted); text-decoration: none; padding: 0.2rem 0; font-weight: 500; }
 nav a:hover { color: var(--accent); }
 
+/* ---- projects dropdown (inside the nav) ---- */
+.menu { position: relative; }
+nav .menu-trigger {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  background: none; border: 0; border-radius: 0; padding: 0.2rem 0;
+  color: var(--muted); font-size: inherit; line-height: inherit; font-weight: 500; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+nav .menu-trigger:hover, nav .menu-trigger[aria-expanded="true"] { color: var(--accent); }
+.caret {
+  width: 0.45rem; height: 0.45rem; margin-top: -0.2rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform 0.15s ease;
+}
+.menu-trigger[aria-expanded="true"] .caret { margin-top: 0.15rem; transform: rotate(-135deg); }
+
+/* Wide screens: the list opens in place, indented under the button, with a rule showing it belongs to Projects. */
+.menu-panel { list-style: none; width: max-content; min-width: 10rem; margin: 0.15rem 0 0.4rem; padding: 0 0 0 0.9rem; border-left: 2px solid var(--line); }
+.menu-panel[hidden] { display: none; }
+.menu-all { margin-top: 0.2rem; padding-top: 0.2rem; border-top: 1px solid var(--line); }
+
 main section { margin-bottom: 3.5rem; }
 h2 { font-size: 1.6rem; letter-spacing: -0.01em; margin: 0 0 1.25rem; }
 h3 { font-size: 1.15rem; margin: 0; }
@@ -179,7 +200,18 @@ button.link.danger { color: var(--danger); }
   .page { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   .identity { position: static; }
   nav { flex-direction: row; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  /* Phones: the nav is a wrapping row, so the list floats under the button instead of pushing it around. */
+  .menu-panel {
+    position: absolute; top: 100%; left: 0; z-index: 10; margin: 0.4rem 0 0;
+    min-width: 12rem; max-width: calc(100vw - 2.5rem); padding: 0.4rem 0.9rem;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 4px; white-space: nowrap;
+  }
+  .menu-panel.align-end { left: auto; right: 0; }
   .skills > div { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret { transition: none; }
 }
 
 @media print {

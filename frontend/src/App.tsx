@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { education, experience, profile, projects, skills } from "./resumeData";
 import { getUser, type User } from "./auth";
 import ContactForm from "./components/ContactForm";
+import ProjectsMenu from "./components/ProjectsMenu";
 import Testimonials from "./components/Testimonials";
 import portrait from "./assets/portrait.jpg";
 
@@ -31,7 +32,7 @@ export default function App() {
         <nav aria-label="Sections">
           <a href="#experience">Experience</a>
           <a href="#skills">Skills</a>
-          <a href="#projects">Projects</a>
+          <ProjectsMenu projects={projects} />
           <a href="#education">Education</a>
           <a href="#recommendations">Recommendations</a>
           <a href="#contact">Contact</a>
